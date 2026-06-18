@@ -43,8 +43,35 @@ def handle_query(user_query: str, wardrobe_choice: str) -> tuple[str, str, str]:
            string and return it along with session["outfit_suggestion"] and
            session["fit_card"].
     """
-    # TODO: implement this function
-    return "Agent not yet implemented.", "", ""
+    if not user_query or not user_query.strip():
+        return "Please enter what you're looking for.", "", ""
+
+    wardrobe = (
+        get_empty_wardrobe()
+        if wardrobe_choice == "Empty wardrobe (new user)"
+        else get_example_wardrobe()
+    )
+
+    session = run_agent(user_query, wardrobe)
+
+    if session["error"]:
+        return session["error"], "", ""
+
+    item = session["selected_item"]
+    colors = ", ".join(item.get("colors", []))
+    tags = ", ".join(item.get("style_tags", []))
+    listing_text = (
+        f"{item['title']}\n"
+        f"${item['price']:g} · {item.get('platform', '')} · {item.get('condition', '')} condition\n"
+        f"Category: {item.get('category', '')} · Size: {item.get('size', '')}\n"
+        f"Colors: {colors}\n"
+        f"Style: {tags}\n\n"
+        f"{item.get('description', '')}"
+    )
+    if session["notes"]:
+        listing_text = "ℹ️ " + " ".join(session["notes"]) + "\n\n" + listing_text
+
+    return listing_text, session["outfit_suggestion"], session["fit_card"]
 
 
 # ── interface ─────────────────────────────────────────────────────────────────
